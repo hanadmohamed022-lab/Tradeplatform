@@ -1,0 +1,36 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { approveSupplier, unverifySupplier } from "@/app/actions/admin";
+
+export function ApproveSupplierButton({
+  supplierId,
+  action,
+}: {
+  supplierId: string;
+  action: "approve" | "unverify";
+}) {
+  const router = useRouter();
+
+  async function handleClick() {
+    if (action === "approve") {
+      await approveSupplier(supplierId);
+    } else {
+      await unverifySupplier(supplierId);
+    }
+    router.refresh();
+  }
+
+  return (
+    <button
+      onClick={handleClick}
+      className={
+        action === "approve"
+          ? "bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-emerald-700"
+          : "bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-sm hover:bg-slate-300"
+      }
+    >
+      {action === "approve" ? "Approve" : "Unverify"}
+    </button>
+  );
+}

@@ -1,0 +1,99 @@
+// SuuqBridge - B2B Trade Marketplace
+// Prisma schema for Supabase Postgres
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  BUYER
+  SUPPLIER
+  ADMIN
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String    @map("password_hash")
+  role          Role      @default(BUYER)
+  name          String?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  supplierProfile SupplierProfile?
+  sentMessages    Message[]         @relation("SentMessages")
+  conversationsAsBuyer   Conversation[] @relation("BuyerConversations")
+  conversationsAsSupplier Conversation[] @relation("SupplierConversations")
+
+  @@map("users")
+}
+
+model SupplierProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique @map("user_id")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName String   @map("company_name")
+  description String?
+  location    String?
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  products      Product[]
+  conversations Conversation[]
+
+  @@index([verified])
+  @@index([userId])
+  @@map("supplier_profiles")
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  supplierId     String   @map("supplier_id")
+  supplier       SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  category       String?
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([supplierId])
+  @@index([category])
+  @@map("products")
+}
+
+model Conversation {
+  id         String   @id @default(cuid())
+  buyerId    String   @map("buyer_id")
+  buyer      User     @relation("BuyerConversations", fields: [buyerId], references: [id], onDelete: Cascade)
+  supplierId String   @map("supplier_id")
+  supplier   SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  messages Message[]
+
+  @@unique([buyerId, supplierId])
+  @@index([buyerId])
+  @@index([supplierId])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String       @map("conversation_id")
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String       @map("sender_id")
+  sender         User         @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  body           String
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@index([conversationId])
+  @@index([senderId])
+  @@map("messages")
+}
