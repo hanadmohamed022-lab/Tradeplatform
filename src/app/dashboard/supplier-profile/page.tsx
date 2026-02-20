@@ -12,9 +12,9 @@ export default async function SupplierProfilePage() {
   });
 
   return (
-    <div className="max-w-xl">
-      <h1 className="text-2xl font-bold text-slate-900 mb-2">Supplier profile</h1>
-      <p className="text-slate-600 mb-6">
+    <div className="max-w-4xl">
+      <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">Supplier profile</h1>
+      <p className="text-slate-600 mb-8">
         {profile ? "Update your company profile." : "Create your company profile to appear in the marketplace."}
       </p>
       <SupplierProfileForm profile={profile} />

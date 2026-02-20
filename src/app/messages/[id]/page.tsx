@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { MessageForm } from "./MessageForm";
+import { ArrowLeft } from "lucide-react";
 
 export default async function ConversationPage({
   params,
@@ -18,8 +19,7 @@ export default async function ConversationPage({
     include: {
       buyer: { select: { id: true, name: true, email: true } },
       supplier: {
-        select: { id: true, companyName: true },
-        include: { user: { select: { id: true } } },
+        select: { id: true, companyName: true, userId: true },
       },
       messages: {
         orderBy: { createdAt: "asc" },
@@ -39,15 +39,21 @@ export default async function ConversationPage({
 
   return (
     <div className="max-w-2xl flex flex-col h-[calc(100vh-8rem)]">
-      <Link href="/messages" className="text-slate-600 hover:underline text-sm mb-2 inline-block">
-        ← Inbox
+      <Link
+        href="/messages"
+        className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 text-sm font-medium mb-4 transition-colors"
+      >
+        <ArrowLeft className="size-4" strokeWidth={1.5} />
+        Inbox
       </Link>
-      <h1 className="text-xl font-bold text-slate-900 mb-4">Conversation with {otherName}</h1>
+      <h1 className="font-display text-xl font-bold text-slate-900 mb-4">
+        Conversation with {otherName}
+      </h1>
 
-      <div className="flex-1 bg-white border border-slate-200 rounded-lg overflow-hidden flex flex-col">
-        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+      <div className="flex-1 card overflow-hidden flex flex-col">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {conv.messages.length === 0 ? (
-            <p className="text-slate-500 text-sm">No messages yet. Say hello.</p>
+            <p className="text-slate-500 text-sm text-center py-8">No messages yet. Say hello.</p>
           ) : (
             conv.messages.map((m) => {
               const isMe = m.senderId === session.id;
@@ -57,12 +63,12 @@ export default async function ConversationPage({
                   className={`flex ${isMe ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`max-w-[80%] rounded-lg px-3 py-2 ${
-                      isMe ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-800"
+                    className={`max-w-[80%] rounded-2xl px-4 py-2.5 ${
+                      isMe ? "bg-accent-600 text-white" : "bg-slate-100 text-slate-800"
                     }`}
                   >
                     <p className="text-sm">{m.body}</p>
-                    <p className={`text-xs mt-1 ${isMe ? "text-slate-300" : "text-slate-500"}`}>
+                    <p className={`text-xs mt-1 ${isMe ? "text-accent-100" : "text-slate-500"}`}>
                       {m.sender.name || m.sender.email} · {m.createdAt.toLocaleString()}
                     </p>
                   </div>

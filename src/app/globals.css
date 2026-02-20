@@ -3,11 +3,78 @@
 @tailwind utilities;
 
 :root {
-  --foreground: #0f172a;
-  --background: #f8fafc;
+  --foreground: #0F172A;
+  --background: #F8FAFC;
+  --primary-navy: #0F172A;
+  --emerald: #059669;
+  --emerald-glow: rgba(5,150,105,0.15);
+  --slate: #334155;
+  --light-stone: #F8FAFC;
 }
 
 body {
   color: var(--foreground);
-  background: var(--background);
+  background: var(--light-stone);
+  background-image: 
+    radial-gradient(circle at 1px 1px, rgba(15, 23, 42, 0.05) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+@layer base {
+  a:not([class*="no-transition"]) {
+    @apply transition-all duration-300 ease-out;
+  }
+  button:not([class*="no-transition"]) {
+    @apply transition-all duration-300 ease-out;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-2xl border border-slate-100 shadow-card;
+  }
+  .card-premium {
+    @apply bg-white rounded-2xl shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-out;
+  }
+  
+  .btn-primary {
+    @apply bg-emerald-600 text-white px-6 py-3 rounded-xl font-semibold
+           hover:bg-emerald-700 shadow-lg hover:shadow-xl hover:scale-105
+           focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2
+           transition-all duration-300 ease-out;
+  }
+  
+  .btn-secondary {
+    @apply border-2 border-slate-300 text-slate-700 px-6 py-3 rounded-xl font-semibold
+           hover:bg-slate-50 hover:border-slate-400 hover:scale-105
+           transition-all duration-300 ease-out;
+  }
+  
+  .badge-verified {
+    @apply inline-flex items-center gap-1.5 bg-gradient-to-r from-emerald-500 to-emerald-600 
+           text-white px-3 py-1 rounded-full text-xs font-semibold
+           shadow-lg;
+    box-shadow: 0 10px 15px -3px rgba(5, 150, 105, 0.15), 0 4px 6px -4px rgba(5, 150, 105, 0.15);
+  }
+  
+  .section-spacing {
+    @apply py-16 sm:py-20 md:py-24;
+  }
+}
+
+@keyframes scroll-ticker {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll-ticker {
+  animation: scroll-ticker 30s linear infinite;
+}
+
+.animate-scroll-ticker:hover {
+  animation-play-state: paused;
 }

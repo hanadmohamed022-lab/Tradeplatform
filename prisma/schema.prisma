@@ -1,4 +1,4 @@
-// SuuqBridge - B2B Trade Marketplace
+// SuuqExchange - B2B Trade Marketplace
 // Prisma schema for Supabase Postgres
 
 generator client {
@@ -6,8 +6,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum Role {
@@ -25,45 +26,96 @@ model User {
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
-  supplierProfile SupplierProfile?
-  sentMessages    Message[]         @relation("SentMessages")
-  conversationsAsBuyer   Conversation[] @relation("BuyerConversations")
-  conversationsAsSupplier Conversation[] @relation("SupplierConversations")
+  supplierProfile     SupplierProfile?
+  passwordResetTokens PasswordResetToken[]
+  sentMessages        Message[]         @relation("SentMessages")
+  conversationsAsBuyer Conversation[]   @relation("BuyerConversations")
+  inquiriesAsBuyer   Inquiry[]
+  ordersAsBuyer      Order[]
 
   @@map("users")
 }
 
-model SupplierProfile {
-  id          String   @id @default(cuid())
-  userId      String   @unique @map("user_id")
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  companyName String   @map("company_name")
-  description String?
-  location    String?
-  verified    Boolean  @default(false)
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  usedAt    DateTime? @map("used_at")
 
-  products      Product[]
-  conversations Conversation[]
+  @@index([userId])
+  @@index([token])
+  @@map("password_reset_tokens")
+}
+
+model SupplierProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique @map("user_id")
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName      String   @map("company_name")
+  description      String?  @db.Text
+  location         String?
+  industriesServed String?  @map("industries_served") @db.Text
+  defaultMoq       String?  @map("default_moq")
+  defaultLeadTime  String?  @map("default_lead_time")
+  certifications   String?  @db.Text
+  website          String?
+  contactPhone     String?  @map("contact_phone")
+  verified         Boolean  @default(false)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  products                Product[]
+  conversations           Conversation[]
+  inquiries               Inquiry[]
+  orders                  Order[]
+  verificationSubmissions SupplierVerificationSubmission[]
+  viewEvents              ViewEvent[]
 
   @@index([verified])
   @@index([userId])
   @@map("supplier_profiles")
 }
 
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
 model Product {
-  id             String   @id @default(cuid())
-  supplierId     String   @map("supplier_id")
-  supplier       SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
-  name           String
-  description    String?
-  category       String?
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  id                String        @id @default(cuid())
+  supplierId        String        @map("supplier_id")
+  supplier          SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  name              String
+  description       String?       @db.Text
+  category          String?
+  imageUrl          String?       @map("image_url")
+  specifications    String?       @db.Text
+  uses              String?       @db.Text
+  minimumOrderQty   Int?          @map("minimum_order_qty")
+  unit              String?       // e.g., "pieces", "kg", "boxes", "sets"
+  price             String?       // e.g., "£50-100" or "Contact for pricing"
+  leadTime          String?       @map("lead_time") // e.g., "2-4 weeks"
+  paymentTerms      String?       @map("payment_terms") @db.Text // e.g., "T/T, L/C, 30% advance"
+  shippingTerms     String?       @map("shipping_terms") // e.g., "FOB, CIF, EXW"
+  stockStatus       String?       @map("stock_status") // e.g., "In Stock", "Made to Order"
+  status            ProductStatus @default(ACTIVE)
+  tags              String?       @db.Text // comma-separated
+  pricingType       String?       @map("pricing_type") // "REQUEST_QUOTE" | "FIXED_PRICE" | "PRICE_RANGE"
+  priceMin          String?       @map("price_min")
+  priceMax          String?       @map("price_max")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  inquiries Inquiry[]
+  viewEvents ViewEvent[]
 
   @@index([supplierId])
   @@index([category])
+  @@index([status])
   @@map("products")
 }
 
@@ -96,4 +148,95 @@ model Message {
   @@index([conversationId])
   @@index([senderId])
   @@map("messages")
+}
+
+enum InquiryStatus {
+  NEW
+  ACTIVE
+  CLOSED
+}
+
+model Inquiry {
+  id             String        @id @default(cuid())
+  buyerId        String        @map("buyer_id")
+  buyer          User          @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  supplierId     String        @map("supplier_id")
+  supplier       SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  productId      String?       @map("product_id")
+  product        Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  subject        String
+  message        String        @db.Text
+  quantity       String?
+  targetPrice    String?       @map("target_price")
+  status         InquiryStatus @default(NEW)
+  internalNotes  String?       @map("internal_notes") @db.Text
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  order Order?
+
+  @@index([supplierId])
+  @@index([buyerId])
+  @@index([status])
+  @@map("inquiries")
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  IN_FULFILLMENT
+  SHIPPED
+  COMPLETED
+  CANCELED
+}
+
+model Order {
+  id          String        @id @default(cuid())
+  buyerId     String        @map("buyer_id")
+  buyer       User          @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  supplierId  String        @map("supplier_id")
+  supplier    SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  inquiryId   String?       @unique @map("inquiry_id")
+  inquiry     Inquiry?      @relation(fields: [inquiryId], references: [id], onDelete: SetNull)
+  status      OrderStatus   @default(PENDING)
+  notes       String?       @db.Text
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@index([supplierId])
+  @@index([buyerId])
+  @@index([status])
+  @@map("orders")
+}
+
+model SupplierVerificationSubmission {
+  id                String          @id @default(cuid())
+  supplierProfileId String          @unique @map("supplier_profile_id")
+  supplier          SupplierProfile @relation(fields: [supplierProfileId], references: [id], onDelete: Cascade)
+  registrationNumber String?        @map("registration_number")
+  documentUrls      String?         @map("document_urls") @db.Text
+  status            String          @default("PENDING")
+  submittedAt       DateTime        @default(now()) @map("submitted_at")
+
+  @@map("supplier_verification_submissions")
+}
+
+enum ViewEventType {
+  PROFILE_VIEW
+  PRODUCT_VIEW
+}
+
+model ViewEvent {
+  id                String          @id @default(cuid())
+  type              ViewEventType   @map("type")
+  supplierProfileId String          @map("supplier_profile_id")
+  supplier          SupplierProfile @relation(fields: [supplierProfileId], references: [id], onDelete: Cascade)
+  productId         String?         @map("product_id")
+  product           Product?        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  viewerId          String?         @map("viewer_id")
+  createdAt         DateTime        @default(now()) @map("created_at")
+
+  @@index([supplierProfileId])
+  @@index([createdAt])
+  @@map("view_events")
 }

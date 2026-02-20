@@ -1,8 +1,19 @@
 import type { Metadata } from "next";
+import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+});
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-fraunces",
+});
+
 export const metadata: Metadata = {
-  title: "SuuqBridge – B2B Trade Marketplace",
+  title: "SuuqExchange – B2B Trade Marketplace",
   description: "Connect buyers and suppliers",
 };
 
@@ -12,8 +23,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="antialiased min-h-screen">{children}</body>
+    <html lang="en" className={`${dmSans.variable} ${fraunces.variable}`}>
+      <body className="antialiased min-h-screen font-sans">{children}</body>
     </html>
   );
 }

@@ -1,4 +1,4 @@
-# SuuqBridge
+# SuuqExchange
 
 B2B trade marketplace – connect buyers and suppliers.
 
@@ -12,7 +12,7 @@ B2B trade marketplace – connect buyers and suppliers.
 
 1. **Clone and install**
    ```bash
-   cd suuqbridge
+   cd suuqexchange
    npm install
    ```
 
@@ -68,8 +68,8 @@ Admins are created by setting the role in the database. After signing up a norma
 ```bash
 git init
 git add .
-git commit -m "Initial SuuqBridge setup"
-git remote add origin https://github.com/YOUR_USERNAME/suuqbridge.git
+git commit -m "Initial SuuqExchange setup"
+git remote add origin https://github.com/YOUR_USERNAME/suuqexchange.git
 git branch -M main
 git push -u origin main
 ```

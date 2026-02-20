@@ -1,17 +1,11 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { requireSupplier } from "@/lib/supplier";
 import { prisma } from "@/lib/db";
 import { ProductList } from "./ProductList";
-import { NewProductForm } from "./NewProductForm";
+import { ArrowRight, Plus } from "lucide-react";
 
 export default async function DashboardProductsPage() {
-  const session = await getSession();
-  if (!session || session.role !== "SUPPLIER") redirect("/dashboard");
-
-  const profile = await prisma.supplierProfile.findUnique({
-    where: { userId: session.id },
-  });
+  const { profile } = await requireSupplier();
   if (!profile) {
     return (
       <div>
@@ -20,9 +14,10 @@ export default async function DashboardProductsPage() {
         </p>
         <Link
           href="/dashboard/supplier-profile"
-          className="text-slate-800 font-medium hover:underline"
+          className="inline-flex items-center gap-2 text-accent-600 font-medium hover:gap-3 transition-all"
         >
-          Go to profile →
+          Go to profile
+          <ArrowRight className="size-4" strokeWidth={2} />
         </Link>
       </div>
     );
@@ -34,11 +29,20 @@ export default async function DashboardProductsPage() {
   });
 
   return (
-    <div className="max-w-2xl">
-      <h1 className="text-2xl font-bold text-slate-900 mb-2">My products</h1>
-      <p className="text-slate-600 mb-6">Add and manage your product listings.</p>
-
-      <NewProductForm />
+    <div className="max-w-5xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-slate-900">Products</h1>
+          <p className="text-slate-600 mt-1">Manage your product listings.</p>
+        </div>
+        <Link
+          href="/dashboard/products/new"
+          className="btn-primary inline-flex items-center gap-2 text-sm"
+        >
+          <Plus className="size-4" strokeWidth={2} />
+          Add product
+        </Link>
+      </div>
       <ProductList products={products} />
     </div>
   );

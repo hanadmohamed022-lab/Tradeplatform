@@ -1,0 +1,14 @@
+---
+description: Proactively fix issues instead of explaining or offering to fix
+alwaysApply: true
+---
+
+# Fix First, Don't Ask
+
+When the user reports an error, bug, or broken behavior:
+
+1. **Fix it immediately** – Apply the fix directly in the codebase. Don't offer to fix or ask if they want you to fix.
+2. **Skip the walkthrough** – Don't "walk them through" steps they could do manually. Execute the fix yourself.
+3. **Brief summary only** – After fixing, give a short note of what was changed. No lengthy explanations unless asked.
+
+If you need clarification (e.g., ambiguous requirements, design choices), ask. For clear bugs and errors, just fix.

@@ -26,8 +26,8 @@ export function ApproveSupplierButton({
       onClick={handleClick}
       className={
         action === "approve"
-          ? "bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-emerald-700"
-          : "bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-sm hover:bg-slate-300"
+          ? "bg-accent-600 text-white px-3 py-1.5 rounded-xl text-sm font-medium hover:bg-accent-700 transition-colors"
+          : "bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl text-sm font-medium hover:bg-slate-300 transition-colors"
       }
     >
       {action === "approve" ? "Approve" : "Unverify"}

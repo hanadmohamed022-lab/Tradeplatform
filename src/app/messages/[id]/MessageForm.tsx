@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { sendMessage } from "@/app/actions/messages";
+import { Send } from "lucide-react";
+
 export function MessageForm({ conversationId }: { conversationId: string }) {
   const router = useRouter();
 
@@ -20,20 +22,20 @@ export function MessageForm({ conversationId }: { conversationId: string }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="border-t border-slate-200 p-4 flex gap-2"
+      className="border-t border-slate-100 p-4 flex gap-2 bg-white"
     >
-      <input type="hidden" name="conversationId" value={conversationId} />
       <textarea
         name="body"
         placeholder="Type a message..."
         rows={2}
-        className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm resize-none focus:ring-2 focus:ring-slate-400 focus:border-slate-400"
+        className="flex-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm resize-none focus:ring-2 focus:ring-accent-500 focus:border-accent-500 transition-shadow"
         required
       />
       <button
         type="submit"
-        className="bg-slate-800 text-white px-4 py-2 rounded-lg hover:bg-slate-700 text-sm font-medium shrink-0"
+        className="btn-primary inline-flex items-center gap-2 shrink-0 self-end"
       >
+        <Send className="size-4" strokeWidth={2} />
         Send
       </button>
     </form>
